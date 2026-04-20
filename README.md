@@ -155,7 +155,20 @@ Create a `.env` file in the root directory with your LLM API key, with multi-LLM
 
 ```bash
 OPENAI_API_KEY=your_openai_key_here
+# Or for other providers:
+FIREWORKS_API_KEY=your_fireworks_key_here
+ANTHROPIC_API_KEY=your_anthropic_key_here
 ```
+
+> **Important:** Model names in `config.yaml` and `--model` must use the [LiteLLM provider prefix](https://docs.litellm.ai/docs/providers). For example:
+> | Provider | Model format |
+> |----------|-------------|
+> | OpenAI | `openai/gpt-4o` or just `gpt-4o` |
+> | Anthropic | `anthropic/claude-sonnet-4-6` |
+> | Fireworks | `fireworks_ai/accounts/fireworks/models/deepseek-v3p1` |
+> | DeepSeek | `deepseek/deepseek-chat` |
+>
+> Writing the raw provider model ID (e.g. `accounts/fireworks/models/deepseek-v3p1`) without the prefix will cause a `LLM Provider NOT provided` error.
 
 ### 3. Generate PageIndex structure for your PDF
 

@@ -515,26 +515,34 @@ def check_token_limit(structure, limit=110000):
             print("\n")
 
 
+def _parse_index_tag(value):
+    """Parse a physical/start index tag or plain number string to int."""
+    if isinstance(value, int):
+        return value
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    # Handle tag formats: <physical_index_X>, physical_index_X, <start_index_X>, start_index_X
+    for prefix in ('<physical_index_', 'physical_index_', '<start_index_', 'start_index_'):
+        if value.startswith(prefix):
+            return int(value.split('_')[-1].rstrip('>').strip())
+    # Handle plain number strings
+    try:
+        return int(value)
+    except (ValueError, TypeError):
+        return None
+
 def convert_physical_index_to_int(data):
     if isinstance(data, list):
         for i in range(len(data)):
             # Check if item is a dictionary and has 'physical_index' key
             if isinstance(data[i], dict) and 'physical_index' in data[i]:
-                if isinstance(data[i]['physical_index'], str):
-                    if data[i]['physical_index'].startswith('<physical_index_'):
-                        data[i]['physical_index'] = int(data[i]['physical_index'].split('_')[-1].rstrip('>').strip())
-                    elif data[i]['physical_index'].startswith('physical_index_'):
-                        data[i]['physical_index'] = int(data[i]['physical_index'].split('_')[-1].strip())
-    elif isinstance(data, str):
-        if data.startswith('<physical_index_'):
-            data = int(data.split('_')[-1].rstrip('>').strip())
-        elif data.startswith('physical_index_'):
-            data = int(data.split('_')[-1].strip())
-        # Check data is int
-        if isinstance(data, int):
-            return data
-        else:
-            return None
+                parsed = _parse_index_tag(data[i]['physical_index'])
+                if parsed is not None:
+                    data[i]['physical_index'] = parsed
+    elif isinstance(data, str) or isinstance(data, int):
+        data = _parse_index_tag(data)
+        return data
     return data
 
 
